@@ -53,6 +53,7 @@ import Categories from "./Categories";
 import Operations from "./Operations";
 import AuthGate from "./AuthGate";
 import PeriodPicker from "./PeriodPicker";
+import OrganizationMapping from "./OrganizationMapping";
 
 const ALL = "전체";
 const dateTime = (s: string | null) =>
@@ -831,6 +832,7 @@ export function Dashboard() {
               <dt>원천</dt>
               <dd>OpenWebUI API</dd>
             </dl>
+            <OrganizationMapping key={drawer.id} person={drawer} onSaved={()=>{setDrawer(null);refresh(v=>v+1);}}/>
             <p className="detail-note">
               질문 0건 사용자도 OpenWebUI 명부에 존재하면 표시됩니다.
               토큰·비용은 토큰 사용량 탭에서 확인하세요.

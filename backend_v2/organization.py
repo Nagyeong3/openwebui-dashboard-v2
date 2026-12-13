@@ -11,6 +11,15 @@ class MappingError(RuntimeError):
     pass
 
 
+ALIASES = {
+    "division": ("실", "본부", "division"),
+    "team": ("팀", "team"),
+    "position": ("직급", "position"),
+    "name": ("이름", "성명", "사용자명", "name"),
+    "id": ("사용자 ID", "사용자ID", "user_id", "id"),
+}
+
+
 def normalized(value):
     return " ".join(unicodedata.normalize("NFKC", str(value or "")).split()).casefold()
 
@@ -39,16 +48,9 @@ def load_org(path: Path | None):
         if len(set(headers)) != len(headers):
             raise MappingError("Organization CSV has duplicate headers")
         reader.fieldnames = headers
-        aliases = {
-            "division": ("실", "본부", "division"),
-            "team": ("팀", "team"),
-            "position": ("직급", "position"),
-            "name": ("이름", "성명", "사용자명", "name"),
-            "id": ("사용자 ID", "사용자ID", "user_id", "id"),
-        }
         selected = {
             key: next((a for a in values if a in headers), None)
-            for key, values in aliases.items()
+            for key, values in ALIASES.items()
         }
         if any(selected[k] is None for k in ("division", "team", "position", "name")):
             raise MappingError(

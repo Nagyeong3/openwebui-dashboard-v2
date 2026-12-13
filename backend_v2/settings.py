@@ -11,7 +11,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 class UTF8Config(Config):
     """Starlette's key=value format, decoded consistently on Windows and Linux."""
 
-    def _read_file(self, file_name):
+    def _read_file(self, file_name, encoding="utf-8"):
         values = {}
         for line in Path(file_name).read_text(encoding="utf-8-sig").splitlines():
             line = line.strip()

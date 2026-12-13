@@ -220,6 +220,9 @@ def create_app(settings=None, cache=None):
 
     attach_operations(app, settings, cache, authorized)
 
+    from .organization_api import attach as attach_organization
+    attach_organization(app, settings, cache, authorized)
+
     # Optional same-origin static hosting: no Node runtime, proxy or CORS required.
     frontend = settings.frontend_dir
     if frontend:

@@ -2646,3 +2646,15 @@ tbody tr:last-child td {
 .weekly-response-summary {display:flex;flex-wrap:wrap;gap:16px 40px;font-size:16px; margin:10px 0;}
 .weekly-response-summary strong {font-size:22px;margin-left:8px;}
 @media(max-width:650px){.overview-activity{grid-template-columns:1fr;}}
+.organization-mapping { margin:20px 0; padding:16px; border:1px solid var(--border); border-radius:10px; font-size:14px; }
+.organization-mapping p { margin:10px 0; line-height:1.6; }
+.organization-mapping > label { display:grid; gap:8px; }
+.organization-mapping > label input { width:100%; padding:10px; font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:8px; }
+.mapping-account, .mapping-row span { overflow-wrap:anywhere; min-width:0; }
+.mapping-rows { max-height:300px; overflow:auto; margin:12px 0; }
+.mapping-row { display:flex; align-items:flex-start; gap:10px; padding:12px; margin:6px 0; border:1px solid var(--border); border-radius:8px; cursor:pointer; }
+.mapping-row.chosen { border-color:var(--accent); }
+.mapping-row input { flex:none; margin-top:5px; }
+.mapping-row small { font-size:14px; }
+.mapping-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.mapping-error { color:var(--danger, #c0392b); }
