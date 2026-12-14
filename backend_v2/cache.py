@@ -69,10 +69,10 @@ class Cache:
             db.execute(f"PRAGMA application_id={CACHE_APP_ID}")
 
     @contextmanager
-    def connect(self):
-        db = sqlite3.connect(self.path, timeout=30)
+    def connect(self, timeout=30):
+        db = sqlite3.connect(self.path, timeout=timeout)
         db.row_factory = sqlite3.Row
-        db.execute("PRAGMA busy_timeout=30000")
+        db.execute(f"PRAGMA busy_timeout={int(timeout * 1000)}")
         try:
             yield db
             db.commit()

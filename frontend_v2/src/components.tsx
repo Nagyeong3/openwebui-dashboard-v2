@@ -537,11 +537,13 @@ export function Modal({
   children,
   onClose,
   drawer = false,
+  wide = false,
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
   drawer?: boolean;
+  wide?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -555,7 +557,7 @@ export function Modal({
   }, []);
   return (
     <dialog
-      className={"modal " + (drawer ? "detail-drawer" : "")}
+      className={"modal " + (drawer ? "detail-drawer" : "") + (wide ? " mapping-dialog" : "")}
       ref={ref}
       onCancel={(e) => {
         e.preventDefault();

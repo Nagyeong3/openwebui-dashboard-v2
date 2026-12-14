@@ -33,6 +33,11 @@ def load_org(path: Path | None):
         raise MappingError(
             "Organization CSV cannot be read; check ORG_USER_CSV_PATH"
         ) from None
+    return parse_org(raw), "loaded"
+
+
+def parse_org(raw):
+    """Validate and parse a single byte snapshot, including editor reads."""
     text = None
     for encoding in ("utf-8-sig", "utf-8", "cp949"):
         try:
@@ -63,7 +68,7 @@ def load_org(path: Path | None):
             item = {k: row.get(v, "").strip() if v else "" for k, v in selected.items()}
             if item["name"] or item["id"]:
                 records.append(item)
-        return records, "loaded"
+        return records
     except csv.Error:
         raise MappingError("Organization CSV cannot be parsed") from None
 

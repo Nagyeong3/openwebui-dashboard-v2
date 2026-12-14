@@ -1,13 +1,9 @@
 import { useEffect, useState } from 'react';
-import { request } from './api';
-import type { Person } from './live-api';
+import { loadMapping, mappingRequest, type Identity, type MappingOptions } from './organization-api';
 
-type Row = {key:string; id:string; name:string; division:string; team:string; position:string};
-type Options = {revision:string; records:Row[]};
-
-export default function OrganizationMapping({person,onSaved}:{person:Person;onSaved:()=>void}) {
-  const [opened,setOpened] = useState(false);
-  const [data,setData] = useState<Options|null>(null);
+export default function OrganizationMapping({person,onSaved,initiallyOpen=false}:{person:Identity;onSaved:()=>void;initiallyOpen?:boolean}) {
+  const [opened,setOpened] = useState(initiallyOpen);
+  const [data,setData] = useState<MappingOptions|null>(null);
   const [search,setSearch] = useState(person.name);
   const [selected,setSelected] = useState('');
   const [error,setError] = useState('');
@@ -17,8 +13,8 @@ export default function OrganizationMapping({person,onSaved}:{person:Person;onSa
     if(!opened) return;
     const controller = new AbortController();
     setData(null); setError(''); setSelected('');
-    request(`/api/dashboard/v2/organization/mapping?userId=${encodeURIComponent(person.id)}`,{signal:controller.signal})
-      .then((value:Options)=>{
+    loadMapping(person.id,controller.signal)
+      .then(value=>{
         if(controller.signal.aborted) return;
         setData(value);
         const bound=value.records.filter(r=>r.id===person.id);
@@ -31,10 +27,10 @@ export default function OrganizationMapping({person,onSaved}:{person:Person;onSa
     if(!data||selected==='') return;
     setBusy(true);setError('');
     try {
-      await request('/api/dashboard/v2/organization/mapping',{
+      await mappingRequest('/api/dashboard/v2/organization/mapping',{
         method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({userId:person.id,rowKey:selected,revision:data.revision}),
-      });
+      },45000);
       onSaved();
     } catch(e) {setError(e instanceof Error?e.message:'조직 매핑을 저장하지 못했습니다.');}
     finally {setBusy(false);}

@@ -54,6 +54,7 @@ import Operations from "./Operations";
 import AuthGate from "./AuthGate";
 import PeriodPicker from "./PeriodPicker";
 import OrganizationMapping from "./OrganizationMapping";
+import OrganizationManager from "./OrganizationManager";
 
 const ALL = "전체";
 const dateTime = (s: string | null) =>
@@ -65,6 +66,7 @@ const apiBase = (import.meta.env?.VITE_API_BASE_URL || "").replace(/\/$/, "");
 export default function LiveApp(){ return <AuthGate><Dashboard/></AuthGate>; }
 
 export function Dashboard() {
+  const [mappingManager,setMappingManager]=useState(false);
   const [q, setQ] = useState<Query>(() =>
     userQuery(initialQuery(location.search)),
   );
@@ -455,6 +457,7 @@ export function Dashboard() {
                   />
                   팀장만 보기
                 </label>
+                <button className="button" onClick={()=>{setDrawer(null);setMappingManager(true);}}>동명이인·미매핑 관리</button>
               </div>
             )}
             {loading && (
@@ -795,6 +798,7 @@ export function Dashboard() {
           </main>
         </div>
 
+        {mappingManager&&<OrganizationManager onClose={()=>setMappingManager(false)} onSaved={()=>refresh(v=>v+1)}/>}
         {drawer && (
           <Modal drawer title="사용자 상세" onClose={() => setDrawer(null)}>
             <div className="person-detail">

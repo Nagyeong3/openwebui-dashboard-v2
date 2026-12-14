@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import tempfile
 
-from .organization import ALIASES, MappingError, load_org
+from .organization import ALIASES, MappingError, parse_org
 
 
 class MappingConflict(MappingError):
@@ -18,8 +18,8 @@ def document(path):
     if path is None:
         raise MappingError("조직 CSV가 설정되지 않았습니다. ORG_USER_CSV_PATH를 확인하세요.")
     path = Path(path).resolve()
-    load_org(path)  # Use the same strict validation as analytics.
     raw = path.read_bytes()
+    parse_org(raw)  # Validate exactly these bytes; do not read the CSV twice.
     for encoding in ("utf-8-sig", "cp949"):
         try:
             text = raw.decode(encoding)

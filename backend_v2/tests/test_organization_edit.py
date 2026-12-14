@@ -4,6 +4,8 @@ import io
 from pathlib import Path
 import tempfile
 import unittest
+import time
+import sqlite3
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
@@ -111,6 +113,49 @@ class OrganizationEditTests(unittest.TestCase):
             assign(self.path,'u1','0',mapping_options(self.path)['revision'])
         self.assertEqual(self.path.read_bytes(),original)
         self.assertTrue(lock.exists())
+
+    def test_queue_shows_duplicate_accounts_even_after_mapping_and_zero_usage(self):
+        url='/api/dashboard/v2/organization/users'
+        with patch.object(self.cache,'status',side_effect=AssertionError('Do not scan message counts')):
+            self.assertEqual(self.options()['user']['id'],'u1')
+            response=self.http.get(url,headers=self.headers)
+        self.assertEqual(response.status_code,200,response.text)
+        before=response.json()
+        self.assertEqual(before['duplicateUsers'],2)
+        self.assertEqual(before['unmappedUsers'],3)
+        self.assertEqual({u['id'] for u in before['users']},{'u1','u2','u3'})
+        self.assertEqual(self.save().status_code,200)
+        after=self.http.get(url,headers=self.headers).json()
+        self.assertEqual(after['duplicateUsers'],2)
+        self.assertEqual(after['unmappedUsers'],2)
+        linked=next(u for u in after['users'] if u['id']=='u1')
+        self.assertTrue(linked['duplicateName'])
+        self.assertEqual(linked['mapping'],'매핑 완료')
+        self.assertEqual(linked['team'],'가팀')
+        self.assertEqual(self.http.get(url).status_code,401)
+
+    def test_csv_duplicate_name_is_in_queue_even_with_one_api_account(self):
+        self.path.write_text('이름,실,팀,직급\nSynthetic 3,A,가팀,팀장\nSynthetic 3,B,나팀,팀장\n')
+        payload=self.http.get('/api/dashboard/v2/organization/users',headers=self.headers).json()
+        user=next(u for u in payload['users'] if u['id']=='u3')
+        self.assertTrue(user['duplicateName'])
+        self.assertEqual(user['mapping'],'동명이인 확인 필요')
+
+    def test_stalled_csv_read_returns_gateway_timeout(self):
+        from backend_v2.organization_edit import mapping_options as real_options
+        def slow_options(path):
+            time.sleep(.06)
+            return real_options(path)
+        with patch('backend_v2.organization_api.READ_TIMEOUT_SECONDS',.01), patch('backend_v2.organization_api.mapping_options',side_effect=slow_options):
+            response=self.http.get('/api/dashboard/v2/organization/mapping',params={'userId':'u1'},headers=self.headers)
+        self.assertEqual(response.status_code,504,response.text)
+        self.assertIn('CSV',response.json()['detail'])
+
+    def test_db_lock_reports_service_unavailable(self):
+        with patch.object(self.cache,'connect',side_effect=sqlite3.OperationalError('locked')):
+            response=self.http.get('/api/dashboard/v2/organization/users',headers=self.headers)
+        self.assertEqual(response.status_code,503,response.text)
+        self.assertIn('DB',response.json()['detail'])
 
 
 if __name__=='__main__':
